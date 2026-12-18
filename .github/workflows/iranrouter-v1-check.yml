@@ -18,4 +18,4 @@ jobs:
           bun-version: latest
       - run: bun install
       - run: bun validate
-      - run: bun run v1:check b72f44097e5eeb4131d6879bf2c48ad10c3fe103
+      - run: bun run v1:check 9b44add80aa04a06ded5784ca99a91ad213614f2
