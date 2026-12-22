@@ -18,4 +18,7 @@ jobs:
           bun-version: latest
       - run: bun install
       - run: bun validate
+      - run: bun test packages/core/test/iranrouter-sync.test.ts
+      - run: bun models:sync iranrouter --dry-run --no-issues
+      - run: bun run test
       - run: bun run v1:check b1ab34cc41fa51f8232c772bdc8f94cee89c24a4
