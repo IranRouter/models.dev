@@ -12,8 +12,9 @@ const MIN_CHAT_MODELS = 100;
 
 export const IranRouterModel = z.object({
   id: z.string().min(1),
-  context_length: z.number().int().positive().nullish(),
-  max_output_tokens: z.number().int().positive().nullish(),
+  // 0 or null: not stated (image and audio ids carry no token limits).
+  context_length: z.number().int().nonnegative().nullish(),
+  max_output_tokens: z.number().int().nonnegative().nullish(),
   endpoints: z.array(z.string()).optional(),
 }).passthrough();
 
@@ -48,13 +49,13 @@ export function buildIranRouterModel(model: IranRouterModel, existing: ExistingM
 
   const lab = modelMetadata(baseModel).limit as Partial<SyncedFullModel["limit"]> | undefined;
   const context = below(model.context_length, lab?.context);
-  const output = below(Math.min(model.max_output_tokens ?? Infinity, context ?? Infinity), lab?.output);
+  const output = below(Math.min(model.max_output_tokens || Infinity, context ?? Infinity), lab?.output);
   const limit = { ...existing.limit, context, output } as Partial<SyncedFullModel["limit"]>;
   return factorBaseModel(baseModel, { ...current, limit } as SyncedFullModel, limit, baseModelOmit);
 }
 
 function below(served: number | null | undefined, lab: number | undefined) {
-  return served != null && lab !== undefined && served < lab ? served : lab;
+  return served && lab !== undefined && served < lab ? served : lab;
 }
 
 export const iranrouter = {

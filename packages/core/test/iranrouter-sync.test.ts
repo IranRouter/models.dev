@@ -19,6 +19,18 @@ test("keeps only the models served on chat completions", () => {
   expect(models.map((model) => model.id)).not.toContain("lab/stt");
 });
 
+test("reads a zero limit as not stated", () => {
+  const models = parseIranRouterModels({
+    data: [...chatRows(100), row("lab/image", ["/v1/images/generations"], { context_length: 0, max_output_tokens: 0 })],
+  });
+  expect(models).toHaveLength(100);
+  const synced = buildIranRouterModel(
+    IranRouterModel.parse(row("z-ai/glm-5", CHAT, { context_length: 0, max_output_tokens: 0 })),
+    { base_model: BASE, limit: lab },
+  );
+  expect("limit" in synced ? synced.limit : undefined).toBeUndefined();
+});
+
 test("refuses a partial list instead of reading it as retirements", () => {
   expect(() => parseIranRouterModels({ data: chatRows(3) })).toThrow();
 });
