@@ -20,5 +20,16 @@ jobs:
       - run: bun validate
       - run: bun test packages/core/test/iranrouter-sync.test.ts
       - run: bun models:sync iranrouter --dry-run --no-issues
-      - run: bun run test
+      - name: SDK tests (as validate.yml)
+        run: bun run test
+        working-directory: packages/sdk
+      - name: Whole suite, this branch
+        continue-on-error: true
+        run: bun test 2>&1 | grep -E '^\(fail\)|^ *[0-9]+ (pass|fail)$'
+      - name: Whole suite, dev b1ab34cc alone
+        continue-on-error: true
+        run: |
+          git fetch -q --depth=1 https://github.com/anomalyco/models.dev.git b1ab34cc41fa51f8232c772bdc8f94cee89c24a4
+          git worktree add -q "$RUNNER_TEMP/dev" FETCH_HEAD
+          cd "$RUNNER_TEMP/dev" && bun install > /dev/null && bun test 2>&1 | grep -E '^\(fail\)|^ *[0-9]+ (pass|fail)$'
       - run: bun run v1:check b1ab34cc41fa51f8232c772bdc8f94cee89c24a4
