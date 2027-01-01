@@ -17,8 +17,15 @@ jobs:
         with:
           bun-version: latest
       - run: bun install
-      - run: bun validate
+      - run: bun validate > /dev/null
       - run: bun test packages/core/test/iranrouter-sync.test.ts
+      - name: The new sync test fails on the old sync code
+        run: |
+          f=packages/core/src/sync/providers/iranrouter.ts
+          git fetch -q --depth=1 origin 68a35fd787fd51e5357b685c352fa7d8c9c38e5d
+          git show FETCH_HEAD:$f > $f
+          if bun test packages/core/test/iranrouter-sync.test.ts; then exit 1; fi
+          git checkout HEAD -- $f
       - run: bun models:sync iranrouter --dry-run --no-issues
       - name: SDK tests (as validate.yml)
         run: bun run test
