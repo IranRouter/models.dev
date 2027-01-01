@@ -26,10 +26,10 @@ jobs:
       - name: Whole suite, this branch
         continue-on-error: true
         run: bun test 2>&1 | grep -E '^\(fail\)|^ *[0-9]+ (pass|fail)$'
-      - name: Whole suite, dev b1ab34cc alone
+      - name: Whole suite, dev 126334c0 alone
         continue-on-error: true
         run: |
-          git fetch -q --depth=1 https://github.com/anomalyco/models.dev.git b1ab34cc41fa51f8232c772bdc8f94cee89c24a4
+          git fetch -q --depth=1 https://github.com/anomalyco/models.dev.git 126334c043956255d9d5bb17151c6436a679e077
           git worktree add -q "$RUNNER_TEMP/dev" FETCH_HEAD
           cd "$RUNNER_TEMP/dev" && bun install > /dev/null && bun test 2>&1 | grep -E '^\(fail\)|^ *[0-9]+ (pass|fail)$'
-      - run: bun run v1:check b1ab34cc41fa51f8232c772bdc8f94cee89c24a4
+      - run: bun run v1:check 126334c043956255d9d5bb17151c6436a679e077
